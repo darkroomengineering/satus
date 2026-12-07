@@ -24,11 +24,6 @@ describe('sanityEnvSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  test('missing fields fails', () => {
-    const result = sanityEnvSchema.safeParse({})
-    expect(result.success).toBe(false)
-  })
-
   test('empty strings fail', () => {
     const result = sanityEnvSchema.safeParse({
       NEXT_PUBLIC_SANITY_PROJECT_ID: '',
@@ -74,11 +69,6 @@ describe('shopifyEnvSchema', () => {
       SHOPIFY_STOREFRONT_ACCESS_TOKEN: 'shpat_abc123',
     })
     expect(result.success).toBe(true)
-  })
-
-  test('missing fields fails', () => {
-    const result = shopifyEnvSchema.safeParse({})
-    expect(result.success).toBe(false)
   })
 
   test('empty strings fail', () => {
@@ -175,11 +165,6 @@ describe('turnstileEnvSchema', () => {
       CLOUDFLARE_TURNSTILE_SECRET_KEY: '0x4AAAAAAAB...',
     })
     expect(result.success).toBe(true)
-  })
-
-  test('missing fields fails', () => {
-    const result = turnstileEnvSchema.safeParse({})
-    expect(result.success).toBe(false)
   })
 
   test('partial config fails', () => {

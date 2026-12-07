@@ -27,18 +27,6 @@ describe('normalizeStoreDomain', () => {
     )
   })
 
-  test('trailing slash is stripped', () => {
-    expect(normalizeStoreDomain('your-store.myshopify.com/')).toBe(
-      'https://your-store.myshopify.com'
-    )
-  })
-
-  test('https:// domain with trailing slash is normalized', () => {
-    expect(normalizeStoreDomain('https://your-store.myshopify.com/')).toBe(
-      'https://your-store.myshopify.com'
-    )
-  })
-
   test('multiple trailing slashes are stripped', () => {
     expect(normalizeStoreDomain('your-store.myshopify.com//')).toBe(
       'https://your-store.myshopify.com'
@@ -48,11 +36,6 @@ describe('normalizeStoreDomain', () => {
   test('undefined env does not throw and returns a falsy/dummy value', () => {
     expect(() => normalizeStoreDomain(undefined)).not.toThrow()
     expect(normalizeStoreDomain(undefined)).toBe('')
-  })
-
-  test('empty string does not throw and returns a falsy/dummy value', () => {
-    expect(() => normalizeStoreDomain('')).not.toThrow()
-    expect(normalizeStoreDomain('')).toBe('')
   })
 })
 

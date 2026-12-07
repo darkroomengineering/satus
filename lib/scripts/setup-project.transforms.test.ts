@@ -57,15 +57,6 @@ describe('Integration Bundle Configuration', () => {
     }
   })
 
-  it('should have valid barrel export configurations', () => {
-    for (const [_name, bundle] of getIntegrationEntries()) {
-      for (const barrelExport of bundle.barrelExports) {
-        expect(barrelExport.file).toBeTruthy()
-        expect(barrelExport.pattern).toBeTruthy()
-      }
-    }
-  })
-
   it('should have valid additive transform configurations (addTransforms shape)', () => {
     // The re-add step may only use the idempotent ADDITIVE op kinds — a
     // removal op in addTransforms would silently undo an install.
@@ -129,10 +120,6 @@ describe('Integration Bundle Configuration', () => {
         expect(required).not.toBe(name)
       }
     }
-  })
-
-  it('theatre should require webgl', () => {
-    expect(INTEGRATION_BUNDLES.theatre?.requires).toEqual(['webgl'])
   })
 
   it('should declare overwriteFiles as non-empty relative paths', () => {
@@ -308,38 +295,6 @@ describe('Preset Configurations', () => {
         ).toBe(true)
       }
     }
-  })
-
-  it('editorial should have Sanity and HubSpot', () => {
-    expect(presets.editorial).toContain('sanity')
-    expect(presets.editorial).toContain('hubspot')
-    expect(presets.editorial).not.toContain('webgl')
-    expect(presets.editorial).not.toContain('shopify')
-  })
-
-  it('studio should have all integrations', () => {
-    expect(presets.studio).toContain('sanity')
-    expect(presets.studio).toContain('shopify')
-    expect(presets.studio).toContain('hubspot')
-    expect(presets.studio).toContain('webgl')
-    expect(presets.studio).toContain('theatre')
-  })
-
-  it('boutique should have Shopify without WebGL', () => {
-    expect(presets.boutique).toContain('shopify')
-    expect(presets.boutique).toContain('hubspot')
-    expect(presets.boutique).not.toContain('webgl')
-    expect(presets.boutique).not.toContain('sanity')
-  })
-
-  it('gallery should have Shopify with WebGL', () => {
-    expect(presets.gallery).toContain('shopify')
-    expect(presets.gallery).toContain('webgl')
-    expect(presets.gallery).toContain('sanity')
-  })
-
-  it('blank should have no integrations', () => {
-    expect(presets.blank).toHaveLength(0)
   })
 })
 

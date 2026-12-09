@@ -7,7 +7,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@dotenvx/dotenvx": "^2.38.2",
-        "@dotenvx/next-env": "^2.5.6",
+        "@dotenvx/next-env": "^3.1.9",
         "@portabletext/react": "^8.0.1",
         "@react-three/drei": "^10.7.9",
         "@react-three/fiber": "^9.8.2",
@@ -531,7 +531,7 @@
 
     "@dotenvx/dotenvx": ["@dotenvx/dotenvx@2.38.2", "", { "dependencies": { "@dotenvx/primitives": "^3.3.1", "@dotenvx/providers": "^0.3.11", "@dotenvx/tooling": "^1.0.6", "undici": "^6.28.1", "write-file-atomic": "^5.0.1", "yocto-spinner": "^1.2.1" }, "bin": { "dx": "src/cli/dotenvx.js", "dotenvx": "src/cli/dotenvx.js" } }, "sha512-+tjy8o//H+ZkRfRWLh08UkLHCw/e74uIV27QOZ3RxKwXvGrxjEcQMfUvQJzkvK/qNTk/OsE1MlGiDB6iL+1X0g=="],
 
-    "@dotenvx/next-env": ["@dotenvx/next-env@2.5.6", "", {}, "sha512-W2IzDQTfN9UyaJS/29JOy3fmT/Y9nVyFiQW2m3txuMCsxxKYRR+BDC5bRDBTCpbVWOHaQV0ncAVOVZwhTCMuZA=="],
+    "@dotenvx/next-env": ["@dotenvx/next-env@3.1.9", "", {}, "sha512-2dikJ466L2wym1LjV85y3vlC7eVPT4LEYYAyPitdsSp24YYjH7s5eLP0y71B50M8KhZUxSd7GSg7Cvm6lxuaKA=="],
 
     "@dotenvx/primitives": ["@dotenvx/primitives@3.3.1", "", {}, "sha512-ykX29rVnHwwV6m3AMmvR+niFSwhOG2TYttJjURz3n/3iHtpWC8gEptojYY+eHgBAV4fkaGRM1Rf0wgQ6/DeUYQ=="],
 
@@ -723,7 +723,7 @@
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
-    "@next/env": ["@dotenvx/next-env@2.5.6", "", {}, "sha512-W2IzDQTfN9UyaJS/29JOy3fmT/Y9nVyFiQW2m3txuMCsxxKYRR+BDC5bRDBTCpbVWOHaQV0ncAVOVZwhTCMuZA=="],
+    "@next/env": ["@dotenvx/next-env@3.1.9", "", {}, "sha512-2dikJ466L2wym1LjV85y3vlC7eVPT4LEYYAyPitdsSp24YYjH7s5eLP0y71B50M8KhZUxSd7GSg7Cvm6lxuaKA=="],
 
     "@next/safe-image-optimization": ["@next/safe-image-optimization@0.0.5", "", { "optionalDependencies": { "@next/safe-image-optimization-darwin-arm64": "0.0.5", "@next/safe-image-optimization-darwin-x64": "0.0.5", "@next/safe-image-optimization-freebsd-wasm": "0.0.5", "@next/safe-image-optimization-linux-arm64-gnu": "0.0.5", "@next/safe-image-optimization-linux-arm64-musl": "0.0.5", "@next/safe-image-optimization-linux-riscv64-gnu": "0.0.5", "@next/safe-image-optimization-linux-x64-gnu": "0.0.5", "@next/safe-image-optimization-linux-x64-musl": "0.0.5", "@next/safe-image-optimization-webcontainers-wasm": "0.0.5", "@next/safe-image-optimization-win32-arm64-msvc": "0.0.5", "@next/safe-image-optimization-win32-x64-msvc": "0.0.5" }, "peerDependencies": { "@next/safe-image-optimization-wasm32": "0.0.5" }, "optionalPeers": ["@next/safe-image-optimization-wasm32"] }, "sha512-KlYlGEYo8Jc80n00QN9d2UALO5V92sk8/b7iR1/AFgVEtmU+gXK5OWCSBIt+a3+jUPe4clOXEi8LaQuXVKEbLw=="],
 

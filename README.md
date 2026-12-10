@@ -145,6 +145,16 @@ Satus is built for one job: content-driven marketing and creative sites with rea
 
 Pick something else when the job is different: `next-forge` for a SaaS with billing, `create-t3-app` when the product is a typesafe API-heavy app, `next-enterprise` when the org runs Kubernetes and wants observability from day one. For a content site that has to move well and ship fast, this is the shorter path.
 
+## Selling Software
+
+Building a content-driven site with Satūs is one thing; turning it into a product you can sell is another.
+
+If you later decide to sell software or digital products, you may need a **Merchant of Record (MoR)** — a provider that acts as the legal seller and handles payment processing and applicable tax responsibilities.
+
+[Waffo Pancake](https://waffo.ai/) is one option for global software sales. Waffo describes Pancake as acting as the legal seller and handling the merchant-side tax role. Its published fee is **3.9% + $0.50 per successful transaction**. Check the [official fee documentation](https://docs.waffo.ai/mor/fees) for current pricing and terms.
+
+This is an optional third-party service, not a built-in Satūs integration.
+
 ## License
 
 MIT - Built by [darkroom.engineering](https://darkroom.engineering)

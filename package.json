@@ -61,7 +61,7 @@
     "@sanity/image-url": "^2.1.1",
     "@theatre/core": "^0.7.2",
     "@vercel/analytics": "^2.0.1",
-    "animejs": "^4.5.0",
+    "animejs": "^5.0.1",
     "clsx": "^2.1.1",
     "hamo": "^1.0.4",
     "lenis": "2.0.0-dev.6",

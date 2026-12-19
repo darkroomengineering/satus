@@ -9,7 +9,7 @@ pre-commit:
     # that commits stay fast.
     oxc:
       glob: '*.{js,mjs,cjs,ts,tsx,jsx,css,json,jsonc,md,yml,yaml,toml}'
-      run: bun oxfmt --no-error-on-unmatched-pattern {staged_files} && bun oxlint --fix --max-warnings=0 --no-error-on-unmatched-pattern {staged_files}
+      run: bun oxfmt --no-error-on-unmatched-pattern {staged_files} && bun lint --no-script --staged --fix --max-warnings=0
       stage_fixed: true
     typecheck:
       glob: '*.{ts,tsx}'

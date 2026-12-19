@@ -244,7 +244,7 @@ bun run check:disables  # lint-disable and @ts-ignore-style directives per rule 
 bun lint             # Bun's built-in linter on the oxlint config
 bun lint:fix         # same, with auto-fix
 bun run lint:types   # type-aware rules (no-floating-promises, no-misused-promises)
-bun run format       # oxfmt (writes in place; sorts imports + Tailwind classes)
+bun run format       # bun fmt on the oxfmt config (writes in place; sorts imports + Tailwind classes)
 bun run ensure:typegen  # runs `next typegen` unless next-env.d.ts and both .next/types files it imports are already there
 bun run typecheck    # ensure:typegen + `bun check --no-script` (Bun's native checker; same tsconfig and errors as tsc)
 bun run typecheck:watch  # ensure:typegen + tsc --noEmit --watch (native fast watcher; live feedback)
@@ -254,7 +254,7 @@ bun run setup:project  # Strip unused integrations (non-interactive: --preset/--
 bun run doctor       # Diagnose setup issues
 ```
 
-The lefthook pre-commit hook runs oxfmt and `bun lint --fix` sequentially on staged files, alongside `bun check`. It omits type-aware linting to keep commits fast. The commit-msg hook enforces conventional subjects.
+The lefthook pre-commit hook runs `bun fmt` and `bun lint --fix` sequentially on staged files, alongside `bun check`. It omits type-aware linting to keep commits fast. The commit-msg hook enforces conventional subjects.
 
 `next-env.d.ts` supplies ambient `.svg`/`.css` declarations from `lib/utils/types.d.ts`; it must be first in `tsconfig.json`'s `include`. A fresh clone lacks it, so `ensure:typegen` runs `next typegen` before typecheck/check. It verifies `next-env.d.ts`, `.next/types/routes.d.ts` and `.next/types/root-params.d.ts`, because the post-checkout hook deletes `.next/types`; once present, `bun run check` works before or after `bun run build`.
 

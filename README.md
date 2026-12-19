@@ -38,7 +38,7 @@ Trim what you don't need: `bun run setup:project` strips unused integrations (co
 
 A project's env vars are committed as one `.env` file, encrypted with [dotenvx](https://dotenvx.com). Satus itself ships none: a fork's first `bun dotenvx set` creates its `.env` and its own key (a shared `.env` would make every fork encrypt to satus's key). Next loads it in `bun dev`, local builds and Vercel production and preview (not CI, see below), decrypting through `@dotenvx/next-env`, which replaces `@next/env` via `overrides` in `package.json`. Every value is encrypted, public ones included; `lib/env-files.test.ts` fails on a plain one. Without the key nothing runs: `lib/env.ts` throws on any value it could not decrypt. `bunfig.toml` turns off Bun's own `.env` loading, which would otherwise set the still-encrypted values first.
 
-The base URL is not in the file. On Vercel, production uses `VERCEL_PROJECT_PRODUCTION_URL` and previews use their own `VERCEL_BRANCH_URL`, so share cards and absolute links on a preview point at that preview. Locally it falls back to localhost. Vercel's "Enable access to System Environment Variables" must stay on. Vercel picks the _shortest_ production custom domain: if the site lives on `www.example.com` and the apex redirects there, set `NEXT_PUBLIC_BASE_URL` to the `www` address.
+On Vercel, production uses `VERCEL_PROJECT_PRODUCTION_URL` and previews use their own `VERCEL_BRANCH_URL`, so share cards and absolute links on a preview point at that preview. Development defaults to localhost. For production outside Vercel, set `NEXT_PUBLIC_BASE_URL` to the full site URL in both the build and server environments. Vercel's "Enable access to System Environment Variables" must stay on. Vercel picks the _shortest_ production custom domain: if the site lives on `www.example.com` and the apex redirects there, set `NEXT_PUBLIC_BASE_URL` to the `www` address.
 
 **Overrides:** when a key needs a different value locally or in builds, put only that key in an encrypted `.env.development` (for `bun dev`) or `.env.production` (for builds) with `bun dotenvx set KEY "value" -f .env.production`. Everything else still comes from `.env`. Each file has its own key, so add one only when a value really differs.
 
@@ -94,7 +94,9 @@ lib/                    # Everything non-UI
 
 ```bash
 bun dev              # Development server
-bun run build        # Production build
+export NEXT_PUBLIC_BASE_URL=https://example.com  # Local production build and server
+bun run build
+bun run start
 bun run check        # Full local gate, run before pushing (steps: AGENTS.md § Commands)
 bun run setup:project  # Strip integrations you don't need
 bun run handoff      # Client delivery: strips branding, swaps in PROD-README, generates inventory (--dry-run, --force)

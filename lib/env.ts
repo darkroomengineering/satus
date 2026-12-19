@@ -120,27 +120,20 @@ export const env: Env = parsedEnv.data
  * Costs: Vercel picks the shortest production custom domain, so a site on
  * `www.example.com` with the apex redirecting to it gets the apex; set
  * NEXT_PUBLIC_BASE_URL there. With deployment protection on for previews,
- * link unfurlers get the login page instead of the OG image. A production
- * build with none of these resolves canonical URLs, sitemaps and OG images to
- * `https://localhost:3000`.
+ * link unfurlers get the login page instead of the OG image. Only development
+ * and tests may fall back to localhost.
  */
 const vercelHost =
   env.VERCEL_ENV === 'production'
     ? env.VERCEL_PROJECT_PRODUCTION_URL
     : (env.VERCEL_BRANCH_URL ?? env.VERCEL_URL)
 
+if (env.NODE_ENV === 'production' && !env.NEXT_PUBLIC_BASE_URL && !vercelHost) {
+  throw new Error(
+    '[env] Production builds and servers require NEXT_PUBLIC_BASE_URL with the full site URL or Vercel system environment variables.'
+  )
+}
+
 export const APP_BASE_URL =
   env.NEXT_PUBLIC_BASE_URL ??
   (vercelHost ? `https://${vercelHost}` : 'https://localhost:3000')
-
-if (
-  process.env.NODE_ENV === 'production' &&
-  !env.NEXT_PUBLIC_BASE_URL &&
-  !vercelHost
-) {
-  console.warn(
-    '[env] No base URL in production: NEXT_PUBLIC_BASE_URL is unset and this ' +
-      'is not a Vercel deployment. Canonical URLs, sitemaps, and OG image ' +
-      'paths will resolve to localhost, which harms SEO.'
-  )
-}

@@ -53,18 +53,9 @@ const checks: Check[] = [
       // Node version Bun emulates, not the Node on PATH.
       const node = Bun.spawnSync(['node', '-v'])
       if (node.exitCode !== 0) return false
-      const [major = 0, minor = 0] = node.stdout
-        .toString()
-        .trim()
-        .replace(/^v/, '')
-        .split('.')
-        .map((part) => Number.parseInt(part, 10))
-      const [requiredMajor = 0, requiredMinor = 0] = requiredNodeVersion
-        .split('.')
-        .map((part) => Number.parseInt(part, 10))
-      return (
-        major > requiredMajor ||
-        (major === requiredMajor && minor >= requiredMinor)
+      return Bun.semver.satisfies(
+        node.stdout.toString().trim(),
+        `>=${requiredNodeVersion}`
       )
     },
     fix: `Install Node.js ${requiredNodeVersion}+ from https://nodejs.org or use nvm/fnm`,

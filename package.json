@@ -123,6 +123,7 @@
     "@vercel/frameworks": {
       "js-yaml": "3.15.2"
     },
+    "css-what@<8.1.0": "8.1.0",
     "deslop-js@0.9.12": {
       "minimatch": "11.0.10"
     },

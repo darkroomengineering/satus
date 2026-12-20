@@ -55,18 +55,15 @@ export function Fold({
     }
   }
 
-  useScrollTrigger({
-    start: `${rect.top ?? 0} top`,
-    end: `${(rect.top ?? 0) + windowHeight} top`,
-    disabled: disabled || type === 'bottom',
-    onProgress: ({ progress }) => apply(1 - progress),
-  })
+  const isTop = type === 'top'
 
   useScrollTrigger({
-    start: `${(rect.bottom ?? 0) - windowHeight} bottom`,
-    end: `${rect.bottom ?? 0} bottom`,
-    disabled: disabled || type === 'top',
-    onProgress: ({ progress }) => apply(progress),
+    rect,
+    start: isTop ? 'top top' : `${(rect.bottom ?? 0) - windowHeight} bottom`,
+    end: isTop ? `${(rect.top ?? 0) + windowHeight} top` : 'bottom bottom',
+    disabled:
+      disabled || windowHeight === 0 || (!isTop && rect.bottom === undefined),
+    onProgress: ({ progress }) => apply(isTop ? 1 - progress : progress),
   })
 
   useEffect(() => {

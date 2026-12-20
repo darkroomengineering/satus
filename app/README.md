@@ -24,6 +24,7 @@ app/
 │   ├── articles/[slug]/   # Sanity article pages
 │   ├── [...slug]/         # Catch-all: renders one-segment Sanity pages by slug, 404 otherwise
 │   └── (examples)/       # Worked examples for contributors; setup:project deletes the group
+│       ├── fold/         # Fold sticky top/bottom reveal driven by scroll progress
 │       ├── sanity/       # Sanity wiring tutorial
 │       └── webgl/        # WebGL follows CSS: cubes on CSS-laid-out boxes, scroll + parallax
 ├── api/

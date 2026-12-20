@@ -102,6 +102,7 @@ describe('buildRoutesFromDocuments', () => {
     ['ai', 'a listed static route', true],
     ['studio', 'Sanity Studio', false],
     ['agent-content', 'the Markdown negotiation handler', false],
+    ['fold', 'the Fold example', false],
     ['sanity', 'the wiring tutorial', false],
     ['webgl', 'the WebGL example', false],
   ])(

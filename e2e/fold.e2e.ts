@@ -1,16 +1,52 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
+const VIEWPORT = { width: 1440, height: 900 }
+// Fold applies `±5svh * amount`; in headless Chromium 100svh === viewport height.
+const EXPECTED_PARALLAX_PX = VIEWPORT.height * 0.05
+const WHEEL_STEP = 250
+const SCROLL_SETTLE_MARGIN = 60
+const POLL_OPTIONS = { intervals: [50, 100, 200], timeout: 10_000 }
+
 interface FoldState {
   scrollY: number
   overlayOpacity: string
   overlayComputedOpacity: number
   stickyTransform: string
   stickyComputedTransform: string
+  stickyTranslateY: number
+}
+
+function parseTranslateY(transform: string): number {
+  if (transform === 'none') return 0
+
+  if (transform.startsWith('matrix3d(') && transform.endsWith(')')) {
+    const values = transform
+      .slice('matrix3d('.length, -1)
+      .split(',')
+      .map((value) => Number(value.trim()))
+    const ty = values[13]
+    if (values.length === 16 && ty !== undefined && Number.isFinite(ty)) {
+      return ty
+    }
+  }
+
+  if (transform.startsWith('matrix(') && transform.endsWith(')')) {
+    const values = transform
+      .slice('matrix('.length, -1)
+      .split(',')
+      .map((value) => Number(value.trim()))
+    const ty = values[5]
+    if (values.length === 6 && ty !== undefined && Number.isFinite(ty)) {
+      return ty
+    }
+  }
+
+  throw new Error(`Unexpected computed transform: ${transform}`)
 }
 
 async function readFoldState(page: Page, id: string): Promise<FoldState> {
-  return page.locator(`#${id}`).evaluate((root) => {
+  const raw = await page.locator(`#${id}`).evaluate((root) => {
     const sticky = root.querySelector<HTMLElement>('[class*="sticky"]')
     const overlay = root.querySelector<HTMLElement>('[class*="overlay"]')
     if (!(sticky && overlay)) {
@@ -24,31 +60,109 @@ async function readFoldState(page: Page, id: string): Promise<FoldState> {
       stickyComputedTransform: getComputedStyle(sticky).transform,
     }
   })
+
+  return {
+    ...raw,
+    stickyTranslateY: parseTranslateY(raw.stickyComputedTransform),
+  }
 }
 
 test('Fold top and bottom scrub overlay opacity and sticky transform with scroll', async ({
   page,
 }, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.setViewportSize(VIEWPORT)
   await page.goto('/fold')
   await page.waitForLoadState('load')
 
   await expect(page.locator('#fold-top')).toBeVisible()
   await expect(page.locator('#fold-bottom')).toBeVisible()
 
-  // Wait for useRect / useWindowSize effects to settle after mount.
-  await page.waitForTimeout(300)
+  // Wait until useRect / useWindowSize / useScrollTrigger initialize inline styles.
+  await expect
+    .poll(
+      async () => {
+        const [top, bottom] = await Promise.all([
+          readFoldState(page, 'fold-top'),
+          readFoldState(page, 'fold-bottom'),
+        ])
+        return (
+          top.overlayOpacity !== '' &&
+          top.stickyTransform !== '' &&
+          bottom.overlayOpacity !== '' &&
+          bottom.stickyTransform !== ''
+        )
+      },
+      {
+        ...POLL_OPTIONS,
+        message:
+          'both folds initialize inline overlay opacity and sticky transform',
+      }
+    )
+    .toBe(true)
 
-  const topSamples: FoldState[] = [await readFoldState(page, 'fold-top')]
-  const bottomSamples: FoldState[] = [await readFoldState(page, 'fold-bottom')]
+  const topStart = await readFoldState(page, 'fold-top')
+  const bottomStart = await readFoldState(page, 'fold-bottom')
+  const topSamples: FoldState[] = [topStart]
+  const bottomSamples: FoldState[] = [bottomStart]
 
-  await page.mouse.move(720, 450)
-  for (let i = 0; i < 24; i++) {
-    await page.mouse.wheel(0, 250)
-    await page.waitForTimeout(150)
-    topSamples.push(await readFoldState(page, 'fold-top'))
-    bottomSamples.push(await readFoldState(page, 'fold-bottom'))
+  const maxScroll = await page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight
+  )
+
+  await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
+
+  let targetY = 0
+  let currentY = topStart.scrollY
+  while (targetY < maxScroll && currentY < maxScroll - SCROLL_SETTLE_MARGIN) {
+    targetY = Math.min(targetY + WHEEL_STEP, maxScroll)
+    await page.mouse.wheel(0, WHEEL_STEP)
+    const expectedMinY = Math.max(0, targetY - SCROLL_SETTLE_MARGIN)
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), {
+        ...POLL_OPTIONS,
+        message: `scrollY advances to at least ${expectedMinY}`,
+      })
+      .toBeGreaterThanOrEqual(expectedMinY)
+
+    const [top, bottom] = await Promise.all([
+      readFoldState(page, 'fold-top'),
+      readFoldState(page, 'fold-bottom'),
+    ])
+    currentY = top.scrollY
+    topSamples.push(top)
+    bottomSamples.push(bottom)
   }
+
+  // Wait for smooth scroll to settle and both folds to reach their end states.
+  let topEnd = topStart
+  let bottomEnd = bottomStart
+  await expect(async () => {
+    const [top, bottom] = await Promise.all([
+      readFoldState(page, 'fold-top'),
+      readFoldState(page, 'fold-bottom'),
+    ])
+    topEnd = top
+    bottomEnd = bottom
+    expect(
+      top.overlayComputedOpacity,
+      'top fold finishes unveiled after scrolling past it'
+    ).toBe(0)
+    expect(
+      top.stickyTranslateY,
+      'top fold finishes with 0px vertical translation'
+    ).toBeCloseTo(0, 1)
+    expect(
+      bottom.overlayComputedOpacity,
+      'bottom fold finishes veiled after scrolling past it'
+    ).toBe(1)
+    expect(
+      bottom.stickyTranslateY,
+      'bottom fold finishes shifted up by -5svh'
+    ).toBeCloseTo(-EXPECTED_PARALLAX_PX, 1)
+  }).toPass(POLL_OPTIONS)
+
+  topSamples.push(topEnd)
+  bottomSamples.push(bottomEnd)
 
   await testInfo.attach('fold-scroll-samples', {
     body: JSON.stringify({ topSamples, bottomSamples }, null, 2),
@@ -67,11 +181,11 @@ test('Fold top and bottom scrub overlay opacity and sticky transform with scroll
   const topOpacities = new Set(topSamples.map((s) => s.overlayOpacity))
   const topTransforms = new Set(topSamples.map((s) => s.stickyTransform))
   expect(
-    topSamples.some((s) => s.overlayOpacity !== ''),
+    topSamples.every((s) => s.overlayOpacity !== ''),
     'top fold sets inline overlay opacity'
   ).toBe(true)
   expect(
-    topSamples.some((s) => s.stickyTransform !== ''),
+    topSamples.every((s) => s.stickyTransform !== ''),
     'top fold sets inline sticky transform'
   ).toBe(true)
   expect(
@@ -83,29 +197,54 @@ test('Fold top and bottom scrub overlay opacity and sticky transform with scroll
     'top fold sticky transform changes across scroll'
   ).toBeGreaterThan(2)
   expect(
-    topSamples.some(
-      (s) => s.overlayComputedOpacity > 0 && s.overlayComputedOpacity < 1
-    ),
-    'top fold passes through intermediate opacity values'
-  ).toBe(true)
-  expect(
-    topSamples[0]?.overlayComputedOpacity,
+    topStart.overlayComputedOpacity,
     'top fold starts veiled before scrolling into it'
   ).toBe(1)
   expect(
-    topSamples.at(-1)?.overlayComputedOpacity,
+    topStart.stickyTranslateY,
+    'top fold starts shifted down by +5svh'
+  ).toBeCloseTo(EXPECTED_PARALLAX_PX, 1)
+
+  const topMid = topSamples.find(
+    (s) => s.overlayComputedOpacity > 0 && s.overlayComputedOpacity < 1
+  )
+  expect(
+    topMid,
+    'top fold passes through intermediate opacity values'
+  ).toBeDefined()
+  if (topMid) {
+    expect(
+      topMid.stickyTranslateY,
+      'top fold intermediate vertical translation stays positive (shifted down)'
+    ).toBeGreaterThan(0)
+    expect(
+      topMid.stickyTranslateY,
+      'top fold intermediate vertical translation stays below +5svh'
+    ).toBeLessThan(EXPECTED_PARALLAX_PX)
+    expect(
+      topMid.stickyTranslateY,
+      'top fold intermediate vertical translation matches +5svh * opacity'
+    ).toBeCloseTo(EXPECTED_PARALLAX_PX * topMid.overlayComputedOpacity, 1)
+  }
+
+  expect(
+    topEnd.overlayComputedOpacity,
     'top fold finishes unveiled after scrolling past it'
   ).toBe(0)
+  expect(
+    topEnd.stickyTranslateY,
+    'top fold finishes with 0px vertical translation'
+  ).toBeCloseTo(0, 1)
 
   // Bottom fold: starts clear + 0svh, scrubs mid-range, ends opaque + shifted up (-5svh).
   const bottomOpacities = new Set(bottomSamples.map((s) => s.overlayOpacity))
   const bottomTransforms = new Set(bottomSamples.map((s) => s.stickyTransform))
   expect(
-    bottomSamples.some((s) => s.overlayOpacity !== ''),
+    bottomSamples.every((s) => s.overlayOpacity !== ''),
     'bottom fold sets inline overlay opacity'
   ).toBe(true)
   expect(
-    bottomSamples.some((s) => s.stickyTransform !== ''),
+    bottomSamples.every((s) => s.stickyTransform !== ''),
     'bottom fold sets inline sticky transform'
   ).toBe(true)
   expect(
@@ -117,17 +256,42 @@ test('Fold top and bottom scrub overlay opacity and sticky transform with scroll
     'bottom fold sticky transform changes across scroll'
   ).toBeGreaterThan(2)
   expect(
-    bottomSamples.some(
-      (s) => s.overlayComputedOpacity > 0 && s.overlayComputedOpacity < 1
-    ),
-    'bottom fold passes through intermediate opacity values'
-  ).toBe(true)
-  expect(
-    bottomSamples[0]?.overlayComputedOpacity,
+    bottomStart.overlayComputedOpacity,
     'bottom fold starts unveiled before scrolling into it'
   ).toBe(0)
   expect(
-    bottomSamples.at(-1)?.overlayComputedOpacity,
+    bottomStart.stickyTranslateY,
+    'bottom fold starts with 0px vertical translation'
+  ).toBeCloseTo(0, 1)
+
+  const bottomMid = bottomSamples.find(
+    (s) => s.overlayComputedOpacity > 0 && s.overlayComputedOpacity < 1
+  )
+  expect(
+    bottomMid,
+    'bottom fold passes through intermediate opacity values'
+  ).toBeDefined()
+  if (bottomMid) {
+    expect(
+      bottomMid.stickyTranslateY,
+      'bottom fold intermediate vertical translation stays negative (shifted up)'
+    ).toBeLessThan(0)
+    expect(
+      bottomMid.stickyTranslateY,
+      'bottom fold intermediate vertical translation stays above -5svh'
+    ).toBeGreaterThan(-EXPECTED_PARALLAX_PX)
+    expect(
+      bottomMid.stickyTranslateY,
+      'bottom fold intermediate vertical translation matches -5svh * opacity'
+    ).toBeCloseTo(-EXPECTED_PARALLAX_PX * bottomMid.overlayComputedOpacity, 1)
+  }
+
+  expect(
+    bottomEnd.overlayComputedOpacity,
     'bottom fold finishes veiled after scrolling past it'
   ).toBe(1)
+  expect(
+    bottomEnd.stickyTranslateY,
+    'bottom fold finishes shifted up by -5svh'
+  ).toBeCloseTo(-EXPECTED_PARALLAX_PX, 1)
 })

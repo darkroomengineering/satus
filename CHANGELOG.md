@@ -45,6 +45,7 @@ latest tag; security fixes land on the latest release (see `SECURITY.md`).
 
 ### Added
 
+- A `/fold` example page shows `<Fold type="top">` and `<Fold type="bottom">` between taller sections, the same way `/webgl` and `/sanity` show their features. It is `noindex`, sits in `RESERVED_PATHS` so it stays out of the sitemap and `/ai`, and `setup:project` removes it with the other examples. (OSS-216)
 - `bun run analyze` opens Next's Turbopack bundle analyzer (`next analyze`), and `bun run analyze:snapshot <name>` saves a named analysis without serving it, so a change's effect on each route's JavaScript can be compared before and after (`next analyze export` streams a snapshot as JSON Lines). The old `analyze` script ran the webpack-only `@next/bundle-analyzer`, which skips Turbopack builds and never produced a report.
 - The Next.js `next-bundle-optimizer` agent skill ships in `.agents/skills/next-bundle-optimizer`, copied unchanged from vercel/next.js at 4bfbf238. It reads the analyzer's module graph to find imports that keep deferrable code in a route's first load. Its commands use `pnpm exec`; run them with `bun`.
 

@@ -53,6 +53,7 @@ const staticPaths = new Set(STATIC_ROUTES.map((route) => route.path))
  */
 const RESERVED_PATHS = new Set([
   '/studio',
+  '/fold',
   '/sanity',
   '/webgl',
   MARKDOWN_HANDLER_PATH,

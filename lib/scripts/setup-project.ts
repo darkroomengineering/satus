@@ -139,10 +139,10 @@ const replaceManualLandingPage = async (dryRun: boolean): Promise<void> => {
 
 /**
  * Delete `app/(site)/(examples)` regardless of which integrations are kept:
- * its routes (`/sanity`, a Sanity wiring tutorial; `/webgl`, the
- * WebGL-follows-CSS example) are for this repo's contributors and must never
- * ship to a scaffolded project. It can't live in the sanity bundle's
- * `folders`, which only apply when Sanity is dropped.
+ * its routes (`/fold`, the Fold reveal example; `/sanity`, a Sanity wiring
+ * tutorial; `/webgl`, the WebGL-follows-CSS example) are for this repo's
+ * contributors and must never ship to a scaffolded project. It can't live in
+ * the sanity bundle's `folders`, which only apply when Sanity is dropped.
  */
 const pruneExampleRoutes = async (dryRun: boolean): Promise<void> => {
   if (dryRun) {

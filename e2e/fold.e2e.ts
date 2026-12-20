@@ -111,9 +111,9 @@ test('Fold top and bottom scrub overlay opacity and sticky transform with scroll
 
   await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
 
+  // Wheel all the way to maxScroll: a fold can end at the document bottom.
   let targetY = 0
-  let currentY = topStart.scrollY
-  while (targetY < maxScroll && currentY < maxScroll - SCROLL_SETTLE_MARGIN) {
+  while (targetY < maxScroll) {
     targetY = Math.min(targetY + WHEEL_STEP, maxScroll)
     await page.mouse.wheel(0, WHEEL_STEP)
     const expectedMinY = Math.max(0, targetY - SCROLL_SETTLE_MARGIN)
@@ -128,7 +128,6 @@ test('Fold top and bottom scrub overlay opacity and sticky transform with scroll
       readFoldState(page, 'fold-top'),
       readFoldState(page, 'fold-bottom'),
     ])
-    currentY = top.scrollY
     topSamples.push(top)
     bottomSamples.push(bottom)
   }
@@ -205,14 +204,14 @@ test('Fold top and bottom scrub overlay opacity and sticky transform with scroll
     'top fold starts shifted down by +5svh'
   ).toBeCloseTo(EXPECTED_PARALLAX_PX, 1)
 
-  const topMid = topSamples.find(
+  const topMids = topSamples.filter(
     (s) => s.overlayComputedOpacity > 0 && s.overlayComputedOpacity < 1
   )
   expect(
-    topMid,
+    topMids.length,
     'top fold passes through intermediate opacity values'
-  ).toBeDefined()
-  if (topMid) {
+  ).toBeGreaterThan(0)
+  for (const topMid of topMids) {
     expect(
       topMid.stickyTranslateY,
       'top fold intermediate vertical translation stays positive (shifted down)'
@@ -264,14 +263,14 @@ test('Fold top and bottom scrub overlay opacity and sticky transform with scroll
     'bottom fold starts with 0px vertical translation'
   ).toBeCloseTo(0, 1)
 
-  const bottomMid = bottomSamples.find(
+  const bottomMids = bottomSamples.filter(
     (s) => s.overlayComputedOpacity > 0 && s.overlayComputedOpacity < 1
   )
   expect(
-    bottomMid,
+    bottomMids.length,
     'bottom fold passes through intermediate opacity values'
-  ).toBeDefined()
-  if (bottomMid) {
+  ).toBeGreaterThan(0)
+  for (const bottomMid of bottomMids) {
     expect(
       bottomMid.stickyTranslateY,
       'bottom fold intermediate vertical translation stays negative (shifted up)'

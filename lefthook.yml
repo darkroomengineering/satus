@@ -8,7 +8,7 @@ pre-commit:
     # that commits stay fast.
     oxc:
       glob: '*.{js,mjs,cjs,ts,tsx,jsx,css,json,jsonc,md,yml,yaml,toml}'
-      run: bun fmt --staged && bun lint --no-script --staged --fix --max-warnings=0
+      run: bun fmt --no-script --staged && bun lint --no-script --threads=4 --staged --fix --max-warnings=0
       stage_fixed: true
     typecheck:
       glob: '*.{ts,tsx}'

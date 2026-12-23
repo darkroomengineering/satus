@@ -81,7 +81,7 @@
     "@happy-dom/global-registrator": "^21.0.4",
     "@oxlint/plugins": "1.96.0",
     "@playwright/test": "1.65.2",
-    "@sanity/icons": "^5.2.2",
+    "@sanity/icons": "^5.4.1",
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/node": "^4.3.5",
     "@tailwindcss/postcss": "^4.3.5",

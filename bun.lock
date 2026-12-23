@@ -36,7 +36,7 @@
         "@happy-dom/global-registrator": "^21.0.4",
         "@oxlint/plugins": "1.96.0",
         "@playwright/test": "1.65.2",
-        "@sanity/icons": "^5.2.2",
+        "@sanity/icons": "^5.4.1",
         "@svgr/webpack": "^8.1.0",
         "@tailwindcss/node": "^4.3.5",
         "@tailwindcss/postcss": "^4.3.5",
@@ -1112,7 +1112,7 @@
 
     "@sanity/generate-help-url": ["@sanity/generate-help-url@4.0.0", "", {}, "sha512-Ooa4xkLT3TLaX+mw/13fq3IeGdnAkx4rbpVASvRVixzBBvvcL6jPqj50fjlCd+EhgB5GRXBCNNAy/hWXwjZEUA=="],
 
-    "@sanity/icons": ["@sanity/icons@5.4.0", "", { "peerDependencies": { "react": "^18 || ^19" } }, "sha512-yoLkmg+VT3ZLByf2mMYo8itpSKvmlGyBbViaXKa1HtrA2ebFHJkAKur1I16TYm5mY0glya0BxI+Ndc+gEjYtvg=="],
+    "@sanity/icons": ["@sanity/icons@5.4.1", "", { "peerDependencies": { "react": "^18 || ^19" } }, "sha512-vgqnyq3S/wdpleoNdpnkV5gEaEUSEaHRLpNn5NUrgsVdasSW1MJ+P7TsezQtjpJcJGAG2+4PEvb1kMPbTt/PbA=="],
 
     "@sanity/id-utils": ["@sanity/id-utils@2.0.0", "", { "dependencies": { "@noble/hashes": "^2.4.0", "@sanity/uuid": "^3.0.3", "ts-brand": "^0.2.0" } }, "sha512-9CygvVysLR10EQd55/3Q3XQbrE0sSZOUSptVzm/Wb6ZuJWT5qnop9z4XBTx1L5d1XdbW1pmon6g0v1t4b4T2Dg=="],
 

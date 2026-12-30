@@ -239,6 +239,6 @@ jobs:
 
       - name: Post Commit Comment
         if: steps.vercel_info.outputs.skip != 'true' && steps.bypass_check.outputs.skip == 'false' && steps.format.outputs.comment != ''
-        uses: peter-evans/commit-comment@f6d60c65d05bb59f750fa51ad3de1d443ba0eb52 # v4
+        uses: peter-evans/commit-comment@0ac099c814bd5c671d3ce25e84f8ea48540feb0d # v4
         with:
           body: ${{ steps.format.outputs.comment }}
